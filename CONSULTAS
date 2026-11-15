@@ -1,0 +1,79 @@
+""""
+ACA AGREGUE OBTENER LIBROS DE UNA EDITORIAL POR ID
+"""
+
+@app.get("/editoriales/{editorial_id}/libros", response_model=list[RespuestaLibro])
+def obtener_libros_de_editorial(editorial_id: int):
+    try:
+        editorial_encontrada = Editorial.query.get(editorial_id)
+        if not editorial_encontrada:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Editorial no encontrada",
+            )
+
+        libros = Libro.query.filter_by(editorial_id=editorial_id).all()
+        return libros
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Ocurrió un error al intentar obtener los libros de la editorial con ID {editorial_id}: {e}",
+        )
+
+""""
+ACA AGREGUE OBTENER LIBROS POR AÑO DE EDICION 
+"""
+
+@app.get("/libros/edicion-superior/{anio}", response_model=list[RespuestaLibro])
+def obtener_libros_por_anio(anio: int):
+    try:
+        libros = Libro.query.filter(Libro.anio_edicion > anio).all()
+        return libros
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Ocurrió un error al intentar obtener los libros con año de edición superior a {anio}: {e}",
+        )
+
+""""
+ACA AGREGUE OBTENER LIBROS POR PRECIO
+"""
+
+@app.get("/libros/mayor-precio/", response_model=list[RespuestaLibro])
+def obtener_libros_por_precio():
+    try:
+        libros = Libro.query.order_by(Libro.precio.desc()).all()
+        return libros
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Ocurrió un error al intentar obtener los libros ordenados por precio: {e}",
+        )
+
+""""
+ACA AGREGUE OBTENER EDITORIALES POR ID
+"""
+
+@app.get("/editoriales/{editorial_id}", response_model=RespuestaEditorial)
+def obtener_editorial(editorial_id: int):
+    try:
+        editorial_encontrada = Editorial.query.get(editorial_id)
+
+        if not editorial_encontrada:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Editorial no encontrada",
+            )
+
+        return editorial_encontrada
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Ocurrió un error al intentar obtener la editorial con ID {editorial_id}: {e}",
+        )
+
+""""
